@@ -2,13 +2,27 @@
 
 Which parts of a building changed between two IFC deliveries? This Rhino 8 and Grasshopper tool lets architects locate revised elements in 3D, read their IFC identifiers and isolate them on Rhino layers.
 
-![Axonometric comparison of the 400 and 500 mm column designs, with direct and indirect effects highlighted](pmi-frame-comparison.png)
-
 ## Open the team's Grasshopper definition
 
 Open [PMI_Design_Intelligence_V03.gh](PMI_Design_Intelligence_V03.gh) in Grasshopper for Rhino 8. Download and extract the whole repository first. Set the **Toolkit** path on the canvas to the extracted folder containing **design_impact.py**, **construction_heatmap.py** and **design_optimizer.py**. This replaces the path saved on the author's computer.
 
-The **Design Impact Engine** compares frame dimensions, the **Construction Impact Heatmap** visualizes affected elements and contacts, and the **Multi-Objective Design Optimizer** evaluates candidate frame configurations. For the reference example, change the two column dimensions from 400 mm to 500 mm and inspect the direct and indirect changes in the summary. The IFC duplex example below is a separate workflow.
+### 1. Design Impact Engine — what changed?
+
+Move both column sliders from **400 to 500 mm**. The engine compares the two frames, classifies each member and calculates the net concrete volume. Its **Payload** output carries the comparison into the heatmap.
+
+![Two axonometric views show four wider columns, four indirectly affected beams and a slab of unchanged shape. Net volume increases from 12.320 to 13.510 cubic metres.](pmi-frame-comparison.png)
+
+### 2. Construction Impact Heatmap — where did it change?
+
+Connect the engine's **Payload** to the heatmap's **Payload** input. Set **Mode** to **3** to colour the frame by change in net volume. The plan below labels one member of each type. At the beam ends, the wider columns occupy more of the shared space, so the net volume allocated to the beams falls slightly.
+
+![Plan view and member-level changes. Column C01 gains 0.3065 cubic metres, beam B01 loses 0.0090 and slab S01 stays constant.](pmi-heatmap-mode3.png)
+
+### 3. Multi-Objective Design Optimizer — which alternative fits the brief?
+
+Return to **400 mm columns** and enter `{"spacing_x":[5,6,7]}` in **SearchSpace**. For this example, enter `{"net_m3":"min","clear_bay_area_m2":"max"}` in **Objectives**, then toggle **Run** from false to true. **ParetoTable** lists the alternatives that offer a trade-off. Pick one with **SelectedScenario** and wire **SelectedPayload** to the heatmap to inspect it in Rhino.
+
+![Three evaluated bay widths. Increasing the width from five to seven metres increases both clear bay area and net concrete volume.](pmi-optimizer-options.png)
 
 ## Try the duplex example
 
